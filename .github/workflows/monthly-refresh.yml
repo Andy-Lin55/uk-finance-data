@@ -29,14 +29,21 @@ jobs:
           python scripts/fetch_bankstats.py
           python scripts/validate_bankstats.py processed/banking_aggregates.csv --previous "$RUNNER_TEMP/banking_aggregates_previous.csv"
           python -m unittest discover -s tests -v
+
+      # Separate, additive output: consumer credit on both the
+      # excluding-student-loans (current) and including-student-loans (lagged)
+      # bases. The baseline banking_aggregates.csv above is left untouched.
+      - name: Fetch extended consumer-credit table (both bases)
+        run: python scripts/fetch_bankstats_extended.py
+
       - name: Commit changed data
         run: |
-          if git diff --quiet -- processed/banking_aggregates.csv; then
+          if git diff --quiet -- processed/banking_aggregates.csv processed/banking_aggregates_extended.csv; then
             echo "No source changes"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add processed/banking_aggregates.csv
+          git add processed/banking_aggregates.csv processed/banking_aggregates_extended.csv
           git commit -m "data: refresh UK banking aggregates"
           git push
