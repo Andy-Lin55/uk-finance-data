@@ -28,8 +28,11 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import math
 import os
 import sys
+
+import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -74,10 +77,13 @@ def check_basis_consistency(df) -> list[str]:
         total = row["cc_total_excl_student_gbp_m"]
         cards = row["cc_credit_card_gbp_m"]
         other = row["cc_other_excl_student_gbp_m"]
-        if any(v is None for v in (total, cards, other)):
+        if any(v is None or pd.isna(v) for v in (total, cards, other)):
             continue
         try:
-            if abs(float(cards) + float(other) - float(total)) > 1.0:
+            nums = [float(cards), float(other), float(total)]
+            if not all(math.isfinite(x) for x in nums):
+                continue
+            if abs(nums[0] + nums[1] - nums[2]) > 1.0:
                 problems.append(str(row["date"]))
         except (TypeError, ValueError):
             continue

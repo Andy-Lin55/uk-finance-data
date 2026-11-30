@@ -52,10 +52,10 @@ class BasisConsistencyTests(unittest.TestCase):
     def test_missing_values_are_skipped(self):
         df = pd.DataFrame(
             {
-                "date": ["2026-10-31"],
-                "cc_total_excl_student_gbp_m": [262587],
-                "cc_credit_card_gbp_m": [84112],
-                "cc_other_excl_student_gbp_m": [None],
+                "date": ["2026-10-31", "2026-11-30"],
+                "cc_total_excl_student_gbp_m": [262587, 262587],
+                "cc_credit_card_gbp_m": [84112, 84112],
+                "cc_other_excl_student_gbp_m": [None, float("nan")],
             }
         )
         self.assertEqual(ext.check_basis_consistency(df), [])
